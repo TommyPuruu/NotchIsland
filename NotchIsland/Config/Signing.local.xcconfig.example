@@ -1,0 +1,2 @@
+// Copia questo file in Signing.local.xcconfig (non viene salvato su git) e inserisci il tuo Team ID.
+DEVELOPMENT_TEAM = XXXXXXXXXX

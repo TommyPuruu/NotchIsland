@@ -1,0 +1,4 @@
+// Firma del codice. Il Team ID personale non è nel repository: va in Signing.local.xcconfig
+// (ignorato da git). Copia Signing.local.xcconfig.example in Signing.local.xcconfig e inserisci
+// il tuo Team ID (Xcode › Impostazioni › Account).
+#include? "Signing.local.xcconfig"

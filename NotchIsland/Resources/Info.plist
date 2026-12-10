@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>it</string>
+	<key>CFBundleDisplayName</key>
+	<string>NotchIsland</string>
+	<key>CFBundleExecutable</key>
+	<string>NotchIsland</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.notchisland.NotchIsland</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>NotchIsland</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>NotchIsland controlla Spotify e Musica per mostrare e gestire la riproduzione nel notch.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>NotchIsland legge il livello di batteria di AirPods e accessori Bluetooth per mostrarlo nel notch.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>NotchIsland mostra il prossimo evento, il conto alla rovescia e i link alle call direttamente nel notch.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>NotchIsland mostra il prossimo evento del calendario nel notch.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSLocationUsageDescription</key>
+	<string>NotchIsland usa una posizione approssimativa (rete Wi-Fi) per meteo e avvisi “è ora di partire”.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>NotchIsland usa una posizione approssimativa (rete Wi-Fi) per meteo e avvisi “è ora di partire”.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>NotchIsland mostra timer, avvisi di partenza e conversioni completate.</string>
+</dict>
+</plist>

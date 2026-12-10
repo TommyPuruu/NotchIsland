@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements per Personal Team (account Apple gratuito). Solo il minimo indispensabile:
+  niente eccezioni per registrare da microfono o fotocamera (l'app rileva soltanto se sono in uso,
+  tramite CoreAudio/CoreMediaIO, senza poter leggere audio o video).
+  Come NotchIsland.entitlements ma senza WeatherKit e iCloud KVS, che richiedono l'Apple Developer
+  Program: il meteo usa Open-Meteo e la sincronizzazione iCloud resta inattiva.
+  Con un account a pagamento, in project.yml punta CODE_SIGN_ENTITLEMENTS a NotchIsland.entitlements.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<key>com.apple.security.device.bluetooth</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.app.notchisland.shared</string>
+	</array>
+</dict>
+</plist>

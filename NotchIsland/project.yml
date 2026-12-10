@@ -1,0 +1,59 @@
+# Progetto Xcode completo (app + estensione WidgetKit) per XcodeGen:
+#   brew install xcodegen && xcodegen generate && open NotchIsland.xcodeproj
+# Il Team ID per la firma va in Config/Signing.local.xcconfig (vedi Config/Signing.local.xcconfig.example).
+name: NotchIsland
+options:
+  bundleIdPrefix: app.notchisland
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  NotchIsland:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/NotchIsland
+      - path: Resources/Assets.xcassets
+      # Sfondo della finestra di installazione del .dmg: sta dentro l'app (firmata), così il
+      # volume non contiene file nascosti che il Finder mostrerebbe o farebbe scorrere.
+      - path: Resources/DMG/DMGBackground.tiff
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.notchisland.NotchIsland
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Resources/Info.plist
+        # Personal Team: senza WeatherKit e iCloud. Con l'Apple Developer Program usa
+        # Resources/NotchIsland.entitlements per abilitarli.
+        CODE_SIGN_ENTITLEMENTS: Resources/NotchIsland.personal.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+      configs:
+        # In Release nessun debugger può collegarsi all'app (niente get-task-allow).
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    dependencies:
+      - target: NotchIslandWidgets
+        embed: true
+  NotchIslandWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widgets/NotchIslandWidgets
+      - path: Sources/NotchIsland/Shared/WidgetSnapshot.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.notchisland.NotchIsland.Widgets
+        INFOPLIST_FILE: Widgets/NotchIslandWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widgets/NotchIslandWidgets/NotchIslandWidgets.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES

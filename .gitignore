@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Artefatti di build (si rigenerano a ogni compilazione)
+NotchIsland/build/
+NotchIsland/.build/
+NotchIsland/.swiftpm/
+DerivedData/
+
+# Impostazioni personali di Xcode
+xcuserdata/
+
+# Dati di firma personali (Team ID)
+NotchIsland/Config/Signing.local.xcconfig
