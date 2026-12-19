@@ -23,7 +23,9 @@ targets:
     platform: macOS
     sources:
       - path: Sources/NotchIsland
-      - path: Resources/Assets.xcassets
+      # Icona Liquid Glass creata con Icon Composer: varianti chiara e scura (e tinte di sistema).
+      - path: Resources/AppIcon.icon
+        buildPhase: resources
       # Sfondo della finestra di installazione del .dmg: sta dentro l'app (firmata), così il
       # volume non contiene file nascosti che il Finder mostrerebbe o farebbe scorrere.
       - path: Resources/DMG/DMGBackground.tiff

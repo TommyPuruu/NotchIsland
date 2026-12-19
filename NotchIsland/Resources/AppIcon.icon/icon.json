@@ -1,0 +1,107 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "display-p3:0.98039,0.98039,0.99216,1.00000",
+          "display-p3:0.88235,0.88627,0.92157,1.00000"
+        ],
+        "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "display-p3:0.23137,0.23137,0.26275,1.00000",
+          "display-p3:0.10196,0.10196,0.11765,1.00000"
+        ],
+        "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "name" : "Attivita",
+      "layers" : [
+        {
+          "name" : "onda",
+          "image-name" : "onda.svg",
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.70196,0.54902,1.00000,1.00000",
+                  "display-p3:0.45098,0.35294,1.00000,1.00000"
+                ],
+                "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:0.78431,0.66667,1.00000,1.00000",
+                  "display-p3:0.54902,0.45098,1.00000,1.00000"
+                ],
+                "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+              }
+            }
+          ]
+        },
+        {
+          "name" : "punto",
+          "image-name" : "punto.svg",
+          "glass" : true,
+          "fill-specializations" : [
+            {
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:1.00000,0.54902,0.70588,1.00000",
+                  "display-p3:0.58824,0.38431,1.00000,1.00000"
+                ],
+                "orientation" : { "start" : { "x" : 0.15, "y" : 0.1 }, "stop" : { "x" : 0.85, "y" : 0.9 } }
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:1.00000,0.62745,0.76471,1.00000",
+                  "display-p3:0.66667,0.47059,1.00000,1.00000"
+                ],
+                "orientation" : { "start" : { "x" : 0.15, "y" : 0.1 }, "stop" : { "x" : 0.85, "y" : 0.9 } }
+              }
+            }
+          ]
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.4 },
+      "translucency" : { "enabled" : true, "value" : 0.2 },
+      "specular" : true,
+      "lighting" : "combined"
+    },
+    {
+      "name" : "Isola",
+      "layers" : [
+        {
+          "name" : "isola",
+          "image-name" : "isola.svg",
+          "glass" : true,
+          "fill-specializations" : [
+            { "value" : { "solid" : "display-p3:0.04314,0.04314,0.05490,1.00000" } },
+            { "appearance" : "dark", "value" : { "solid" : "display-p3:0.00000,0.00000,0.00000,1.00000" } }
+          ]
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.1 },
+      "specular" : true,
+      "lighting" : "combined"
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}

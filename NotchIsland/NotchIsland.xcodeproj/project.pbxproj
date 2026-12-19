@@ -15,7 +15,6 @@
 		2DAD089ECCFF527A1DA7C4E0 /* DMGBackground.tiff in Resources */ = {isa = PBXBuildFile; fileRef = CA8319940A2B357B1520E1F9 /* DMGBackground.tiff */; };
 		2DD45F3E2C14D5D57701F02E /* NotchPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16EDF18E061E378D1EDD433F /* NotchPreferences.swift */; };
 		38F7D88EDA71D88AE27F72EB /* MediaKeyInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8474DE55B16780C807BBF193 /* MediaKeyInterceptor.swift */; };
-		399592B220E3CF3625803616 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5D76A958907C173BBD797052 /* Assets.xcassets */; };
 		3A3E97F5FC92536D39BE678A /* LiveWaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484858B72E1A2B03EE367E23 /* LiveWaveformView.swift */; };
 		3E35F275056F9D0BB92A82AC /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D5575AC760F0B77ECCB216 /* WidgetSnapshot.swift */; };
 		41B05F926AE06D69C14C2186 /* DebugCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E8E9E1BCB3D79073604802C /* DebugCommands.swift */; };
@@ -57,6 +56,7 @@
 		E3BDABEF03FDB46F4F12ACE5 /* NotchContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A44F445252942A231F3AEDF /* NotchContainerView.swift */; };
 		E6CA12121AC65286D9A8E456 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03789FB15580D95FC4DDD3C6 /* LocationProvider.swift */; };
 		EE64EB11DACAA7C25A0C755F /* PowerSourceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BDAD12C25F03E38E05DC50 /* PowerSourceMonitor.swift */; };
+		EFAB5DE6EA6477845628F018 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D5D64961E4E06D7C437A5B38 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -104,7 +104,6 @@
 		5B453C604F47986564B2C0C2 /* ICloudSettingsSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSettingsSync.swift; sourceTree = "<group>"; };
 		5B6FDF5E23EF098A91647E16 /* HUDCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDCoordinator.swift; sourceTree = "<group>"; };
 		5C6F259F56B912CF599B90AD /* TimeToLeaveEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeToLeaveEngine.swift; sourceTree = "<group>"; };
-		5D76A958907C173BBD797052 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5D875A49913E51457FDDC1F5 /* NotchIsland.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotchIsland.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		678C25957D16EE6D6E85D2A2 /* BrightnessControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllers.swift; sourceTree = "<group>"; };
 		6E9BCC2F348B06ABF730FF4F /* NowPlayingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingModels.swift; sourceTree = "<group>"; };
@@ -129,6 +128,7 @@
 		C141BE98BA46D95E2FB64820 /* NowPlayingModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingModule.swift; sourceTree = "<group>"; };
 		C69AE43E4A840DEA6AF6C63E /* ClipboardHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardHistory.swift; sourceTree = "<group>"; };
 		CA8319940A2B357B1520E1F9 /* DMGBackground.tiff */ = {isa = PBXFileReference; lastKnownFileType = image.tiff; path = DMGBackground.tiff; sourceTree = "<group>"; };
+		D5D64961E4E06D7C437A5B38 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D74F556EFDAB3FFE3CE03761 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D98B5C5AA3CE24935D2DB506 /* NotchIslandApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchIslandApp.swift; sourceTree = "<group>"; };
 		E148BB39F04AB498FD5C7E19 /* NowPlayingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingEngine.swift; sourceTree = "<group>"; };
@@ -352,7 +352,7 @@
 		E878D63BE76C1D06397409A1 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				5D76A958907C173BBD797052 /* Assets.xcassets */,
+				D5D64961E4E06D7C437A5B38 /* AppIcon.icon */,
 				A9495E847F17DFC7F44C4CCD /* DMG */,
 			);
 			path = Resources;
@@ -449,7 +449,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				399592B220E3CF3625803616 /* Assets.xcassets in Resources */,
+				EFAB5DE6EA6477845628F018 /* AppIcon.icon in Resources */,
 				2DAD089ECCFF527A1DA7C4E0 /* DMGBackground.tiff in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
