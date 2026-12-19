@@ -1,15 +1,30 @@
 # NotchIsland
 
-Una Dynamic Island per il Mac. NotchIsland trasforma il notch dei MacBook in un'isola viva: a
-riposo si confonde con la fotocamera, si allarga per mostrare musica, timer e avvisi, e si apre
-in un pannello con widget veri. Sui display senza notch diventa una pillola flottante.
+<p align="center">
+  <img src="Docs/icon-default.png" width="180" alt="Icona di NotchIsland, aspetto chiaro">
+  <img src="Docs/icon-dark.png" width="180" alt="Icona di NotchIsland, aspetto scuro">
+</p>
 
-È un'app nativa scritta in **Swift 6** con **SwiftUI** e **AppKit**, pensata per consumare il
-meno possibile: niente polling, niente lavoro quando non c'è niente da mostrare.
+<p align="center">
+  <a href="https://github.com/TommyPuruu/NotchIsland/releases/latest/download/NotchIsland.dmg"><b>Scarica NotchIsland per macOS (DMG)</b></a><br>
+  macOS 15 o successivo · Apple Silicon
+</p>
 
-### [⬇ Scarica NotchIsland.dmg](https://github.com/TommyPuruu/NotchIsland/releases/latest/download/NotchIsland.dmg)
+**NotchIsland** è un'app nativa che porta la Dynamic Island sul Mac. A riposo l'isola si confonde con il notch; quando serve si allarga per mostrare musica, timer e avvisi, e con un clic si apre in un pannello di widget: player per Spotify e Musica, timer e cronometro, file in sospeso, appunti, calendario, meteo e prestazioni del Mac. Sostituisce anche gli indicatori di volume e luminosità di macOS. Sui display senza notch diventa una pillola flottante.
 
-Ultima versione, per macOS 15 o successivo. [Tutte le versioni](https://github.com/TommyPuruu/NotchIsland/releases)
+Scritta interamente in **Swift 6** con **SwiftUI** e **AppKit**, è pensata per consumare il meno possibile: lavora solo quando c'è qualcosa da mostrare. Niente account, pubblicità o telemetria.
+
+<p align="center">
+  <img src="Docs/island.png" width="800" alt="L'isola compatta con un brano in riproduzione e la bolla del timer">
+</p>
+
+| Musica | Timer |
+| :---: | :---: |
+| <img src="Docs/music.png" width="440" alt="Player con copertina, avanzamento e controlli"> | <img src="Docs/timer.png" width="440" alt="Timer con conto alla rovescia"> |
+| **Meteo** | **Prestazioni** |
+| <img src="Docs/weather.png" width="440" alt="Meteo con le prossime ore"> | <img src="Docs/stats.png" width="440" alt="CPU, GPU, RAM, disco, rete e temperatura"> |
+
+<p align="center"><sub>Immagini con dati di esempio.</sub></p>
 
 ---
 
