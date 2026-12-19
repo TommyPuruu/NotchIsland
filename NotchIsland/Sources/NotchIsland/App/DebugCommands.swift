@@ -48,12 +48,14 @@ final class DebugCommands {
             }
         case "timer-short": services.timer.startCountdown(minutes: 3.0 / 60)
         case "timer-ring-stop": services.timer.stopRinging()
+        case let command where command.hasPrefix("module-"): model.selectModule(id: String(command.dropFirst("module-".count)))
         case "info": model.setCompactInfoVisible(true)
         case "fake-activity":
             model.upsert(LiveActivity(id: "debug.fake", kind: .custom, symbol: "cloud.rain.fill", tint: .cyan, accessory: .text("15:30"), priority: 14))
         case "fake-remove": model.removeActivity(id: "debug.fake")
         case "menuquiet-off": model.setMenuBarQuiet(false)
         case "dismiss-fake": model.dismissActivity(id: "debug.fake")
+        case "lock-misplace": services.settingsDependencies.previewLockScreen(); services.debugMisplaceLockIsland()
         case "settings": SettingsActivation.openFromAppKit()
         case "lock-preview": services.settingsDependencies.previewLockScreen()
         case let command where command.hasPrefix("settings-"):
@@ -64,7 +66,7 @@ final class DebugCommands {
             }
         case "ax":
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("notchisland-debug.txt")
-            let state = "trusted=\(AXIsProcessTrusted()) phase=\(model.presentation.phase) quiet=\(model.isFullscreenQuiet) menuQuiet=\(model.isMenuBarQuiet) held=\(model.isRevealHeld) near=\(model.isPointerNearIsland?() ?? false) mouse=\(NSEvent.mouseLocation) expanded=\(model.isExpanded) shown=\(model.displayedActivities.map(\.id))\n"
+            let state = "trusted=\(AXIsProcessTrusted()) phase=\(model.presentation.phase) quiet=\(model.isFullscreenQuiet) menuQuiet=\(model.isMenuBarQuiet) held=\(model.isRevealHeld) near=\(model.isPointerNearIsland?() ?? false) mouse=\(NSEvent.mouseLocation) expanded=\(model.isExpanded) shown=\(model.displayedActivities.map(\.id)) statsSamples=\(services.stats.sampleCount) stats=\(String(describing: services.stats.stats))\n"
             try? state.write(to: url, atomically: true, encoding: .utf8)
         case "dump":
             NSLog("[NotchIsland] attività: %@ | mostrate: %@ | bolla: %@ | brano: %@",

@@ -46,6 +46,8 @@
 		9242BDBFB4779B3A5E9A730A /* SystemControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89CBC3947CF7C25733CC7A34 /* SystemControls.swift */; };
 		A625D51D1E25B4AE757CB118 /* TimerModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD46A45E730878C6E9132783 /* TimerModule.swift */; };
 		A9248F051871C977F78BEA50 /* ProductivityModules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED39B30B5A1422D886E818BA /* ProductivityModules.swift */; };
+		B1FD73C3BE870F79E0758A27 /* SystemStatsModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16380AD3B32B9FE1D33FF6A /* SystemStatsModule.swift */; };
+		B4C6640EA98942333E3BDF6E /* SystemStatsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 236AD1087EF0DAE2EC71EDE6 /* SystemStatsEngine.swift */; };
 		B6996B3E97A14A6DF8CD83DA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D74F556EFDAB3FFE3CE03761 /* SettingsView.swift */; };
 		BC663FA43D85A4C1D5273074 /* NotchIslandApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98B5C5AA3CE24935D2DB506 /* NotchIslandApp.swift */; };
 		BCA2515A536062BD97939C89 /* NowPlayingModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = C141BE98BA46D95E2FB64820 /* NowPlayingModule.swift */; };
@@ -55,6 +57,7 @@
 		D25F722AB5BADECADAC402DA /* CoreAudioSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1026D260D0AD9A95E19369D /* CoreAudioSupport.swift */; };
 		E3BDABEF03FDB46F4F12ACE5 /* NotchContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A44F445252942A231F3AEDF /* NotchContainerView.swift */; };
 		E6CA12121AC65286D9A8E456 /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03789FB15580D95FC4DDD3C6 /* LocationProvider.swift */; };
+		E957043B5E0F68DB0EB44B29 /* ChipTemperature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A22DF348BD3006357E51D9D /* ChipTemperature.swift */; };
 		EE64EB11DACAA7C25A0C755F /* PowerSourceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BDAD12C25F03E38E05DC50 /* PowerSourceMonitor.swift */; };
 		EFAB5DE6EA6477845628F018 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D5D64961E4E06D7C437A5B38 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
@@ -89,6 +92,7 @@
 		0A700462AA14E4B61AC36B19 /* ScriptedPlayerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptedPlayerProvider.swift; sourceTree = "<group>"; };
 		16EDF18E061E378D1EDD433F /* NotchPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPreferences.swift; sourceTree = "<group>"; };
 		1A644887BA556676682CE6CD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		236AD1087EF0DAE2EC71EDE6 /* SystemStatsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsEngine.swift; sourceTree = "<group>"; };
 		285593F43159311B8854ACF9 /* StatusMenuContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenuContent.swift; sourceTree = "<group>"; };
 		2F098A026143EEEFF27BA89A /* NotchVisualEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchVisualEffects.swift; sourceTree = "<group>"; };
 		33CA31D632A4619E87C32CEE /* NotchPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPanelController.swift; sourceTree = "<group>"; };
@@ -114,9 +118,11 @@
 		8474DE55B16780C807BBF193 /* MediaKeyInterceptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeyInterceptor.swift; sourceTree = "<group>"; };
 		88D5575AC760F0B77ECCB216 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
 		89CBC3947CF7C25733CC7A34 /* SystemControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemControls.swift; sourceTree = "<group>"; };
+		9A22DF348BD3006357E51D9D /* ChipTemperature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChipTemperature.swift; sourceTree = "<group>"; };
 		A06346A004090DC50E944846 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		A097DA75597103FFA63FEBB6 /* MenuBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIcon.swift; sourceTree = "<group>"; };
 		A13C61AB16EAEF729809B347 /* NotchBackdropWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBackdropWindow.swift; sourceTree = "<group>"; };
+		A16380AD3B32B9FE1D33FF6A /* SystemStatsModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatsModule.swift; sourceTree = "<group>"; };
 		A1C36639B6BA5D75EC9B119A /* FileTrayModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTrayModule.swift; sourceTree = "<group>"; };
 		A214538D33751AD0EB715BA1 /* BrowserMediaProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserMediaProvider.swift; sourceTree = "<group>"; };
 		AA2381418A95AA22A87AC056 /* NotchIslandWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotchIslandWidgets.entitlements; sourceTree = "<group>"; };
@@ -195,10 +201,13 @@
 		5ADA102FA3E77C31DDCC2371 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				9A22DF348BD3006357E51D9D /* ChipTemperature.swift */,
 				C69AE43E4A840DEA6AF6C63E /* ClipboardHistory.swift */,
 				A1C36639B6BA5D75EC9B119A /* FileTrayModule.swift */,
 				82CE4CCBF66106DCACA9C636 /* FileTrayStore.swift */,
 				FE4C67B0FA5B6FEDDE32CB58 /* FormatConverter.swift */,
+				236AD1087EF0DAE2EC71EDE6 /* SystemStatsEngine.swift */,
+				A16380AD3B32B9FE1D33FF6A /* SystemStatsModule.swift */,
 				375897F942C5F5793974A290 /* TimerEngine.swift */,
 				BD46A45E730878C6E9132783 /* TimerModule.swift */,
 				7B6BCC8F524A782FFFC6F610 /* UserAlerts.swift */,
@@ -465,6 +474,7 @@
 				52429CFE936EB7E92052F478 /* BrightnessControllers.swift in Sources */,
 				5C0C4F73536CFAB6A79171C2 /* BrowserMediaProvider.swift in Sources */,
 				210D901526A879EB06FB2528 /* CalendarEngine.swift in Sources */,
+				E957043B5E0F68DB0EB44B29 /* ChipTemperature.swift in Sources */,
 				59E8B54DDCEB60473760F1CE /* ClipboardHistory.swift in Sources */,
 				D25F722AB5BADECADAC402DA /* CoreAudioSupport.swift in Sources */,
 				41B05F926AE06D69C14C2186 /* DebugCommands.swift in Sources */,
@@ -500,6 +510,8 @@
 				517B5BCBB9DC2485A2380D5E /* StatusMenuContent.swift in Sources */,
 				850DC918F1CBF975032AA63A /* SystemActivityMonitor.swift in Sources */,
 				9242BDBFB4779B3A5E9A730A /* SystemControls.swift in Sources */,
+				B4C6640EA98942333E3BDF6E /* SystemStatsEngine.swift in Sources */,
+				B1FD73C3BE870F79E0758A27 /* SystemStatsModule.swift in Sources */,
 				4814D7BA913D0A7E45461397 /* TimeToLeaveEngine.swift in Sources */,
 				6B2708281121EEB2B8C92C06 /* TimerEngine.swift in Sources */,
 				A625D51D1E25B4AE757CB118 /* TimerModule.swift in Sources */,
@@ -601,7 +613,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -621,7 +633,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -669,7 +681,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -683,7 +695,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

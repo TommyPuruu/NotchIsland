@@ -49,7 +49,6 @@ struct NotchContainerView: View {
                         geometry: geometry,
                         reducedEffects: reduced
                     )
-                    .frame(width: layout.outerSize.width, height: layout.outerSize.height)
                     // Al passaggio del cursore l'isola chiusa si ingrandisce appena, come un invito al clic.
                     .scaleEffect(hoverScale(layout: layout), anchor: .top)
                     .animation(.spring(response: 0.3, dampingFraction: 0.7), value: context.isPointerInside)
@@ -59,7 +58,7 @@ struct NotchContainerView: View {
                         width: layout.outerSize.width,
                         enabled: !reduced
                     ))
-                    .position(x: centerX, y: layout.outerSize.height / 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
                     // Bolle in fila a destra dell'isola (quante ne consente "Attività visibili").
                     // Clic: scambia con la pillola. Trascinata nel notch: si chiude.
@@ -149,22 +148,19 @@ private struct IslandSurface: View {
         )
         let isOpen = model.presentation.isOpen
 
-        ZStack(alignment: .top) {
-            shape.fill(Color.black)
-
-            IslandContent(
-                model: model,
-                preferences: preferences,
-                system: system,
-                environment: environment,
-                geometry: geometry,
-                layout: layout,
-                reducedEffects: reducedEffects
-            )
-            .padding(.horizontal, layout.flareWidth)
-        }
-        // Il ritaglio sta sul contenitore, la cui misura è quella *animata* della forma: il contenuto
-        // (già alla misura finale) non può mai uscire dai bordi mentre l'isola cresce o si restringe.
+        IslandContent(
+            model: model,
+            preferences: preferences,
+            system: system,
+            environment: environment,
+            geometry: geometry,
+            reducedEffects: reducedEffects
+        )
+        // Misura animata fotogramma per fotogramma: forma, ritaglio, bordo e contenuto la vedono
+        // identica, quindi il contenuto resta sempre centrato mentre l'isola cresce o si restringe
+        // (con un `.frame` normale resterebbe ancorato a sinistra e verrebbe tagliato).
+        .modifier(IslandFrame(width: layout.outerSize.width, height: layout.outerSize.height))
+        .background(shape.fill(Color.black))
         .compositingGroup()
         .clipShape(shape)
         .overlay {
@@ -195,6 +191,25 @@ private struct IslandSurface: View {
     }
 }
 
+/// `.frame` la cui misura viene interpolata a ogni fotogramma: il layout interno è ricalcolato con
+/// la misura intermedia invece di saltare subito a quella finale.
+private struct IslandFrame: ViewModifier, Animatable {
+    var width: CGFloat
+    var height: CGFloat
+
+    nonisolated var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(width, height) }
+        set {
+            width = newValue.first
+            height = newValue.second
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content.frame(width: max(width, 0), height: max(height, 0), alignment: .top)
+    }
+}
+
 // MARK: - Contenuto per stato
 
 private struct IslandContent: View {
@@ -203,7 +218,6 @@ private struct IslandContent: View {
     let system: SystemActivityMonitor
     let environment: NotchContainerEnvironment
     let geometry: NotchGeometry
-    let layout: IslandLayout
     let reducedEffects: Bool
 
     // In questa gerarchia SwiftUI toglie subito le viste rimosse (la transizione di uscita non
@@ -214,9 +228,9 @@ private struct IslandContent: View {
         let phase = model.presentation.phase
         let fading = model.fadingPhase
         let fadeIn = FadeInOnAppear(reduced: reducedEffects)
-        // Ogni livello ha esattamente la misura dell'isola: il contenuto aperto (più largo) non deve
-        // allargare lo stack e spingere fuori dai bordi icone e waveform mentre l'isola si chiude.
-        let body = layout.bodySize
+        // Ogni livello ha la misura finale del proprio stato, che non cambia durante l'animazione: si
+        // muove solo la forma che lo ritaglia, e icone e testi restano fermi e centrati sul notch.
+        let fade = Animation.easeOut(duration: reducedEffects ? 0.1 : 0.18)
         ZStack(alignment: .top) {
             if phase == .compact || fading == .compact, let activity = model.currentActivity {
                 CompactActivityView(
@@ -228,8 +242,8 @@ private struct IslandContent: View {
                     environment: environment
                 )
                 .id(activity.id)
-                .opacity(phase == .compact ? 1 : 0)
-                .frame(width: body.width, height: body.height, alignment: .top)
+                .animation(fade) { $0.opacity(phase == .compact ? 1 : 0) }
+                .modifier(LayerSize(size: bodySize(for: .compact)))
                 .modifier(fadeIn)
             }
             if phase == .hud || fading == .hud, let payload = currentHUD ?? model.lastHUD {
@@ -241,27 +255,44 @@ private struct IslandContent: View {
                     reducedEffects: reducedEffects,
                     controls: environment.controls
                 )
-                .opacity(phase == .hud ? 1 : 0)
-                .frame(width: body.width, height: body.height, alignment: .top)
+                .animation(fade) { $0.opacity(phase == .hud ? 1 : 0) }
+                .modifier(LayerSize(size: bodySize(for: .hud(payload))))
                 .modifier(fadeIn)
             }
             if phase == .expanded || fading == .expanded {
                 // In chiusura il contenuto si rimpicciolisce verso il notch mentre svanisce.
                 ExpandedView(model: model, geometry: geometry, reducedEffects: reducedEffects, tabPosition: preferences.tabIndicatorPosition)
-                    .opacity(phase == .expanded ? 1 : 0)
-                    .scaleEffect(phase == .expanded || reducedEffects ? 1 : 0.92, anchor: .top)
-                    .frame(width: body.width, height: body.height, alignment: .top)
+                    .modifier(LayerSize(size: bodySize(for: .expanded)))
+                    .animation(fade) {
+                        $0.opacity(phase == .expanded ? 1 : 0)
+                            .scaleEffect(phase == .expanded || reducedEffects ? 1 : 0.92, anchor: .top)
+                    }
                     .modifier(fadeIn)
             }
         }
-        .animation(.easeOut(duration: reducedEffects ? 0.1 : 0.18), value: phase)
-        .frame(width: layout.bodySize.width, height: layout.bodySize.height, alignment: .top)
         .foregroundStyle(.white)
+    }
+
+    private func bodySize(for presentation: NotchPresentation) -> CGSize {
+        IslandLayoutResolver.layout(
+            for: presentation,
+            geometry: geometry,
+            showsCompactInfo: model.isCompactInfoVisible,
+            expandedContentSize: model.expandedContentSize
+        ).bodySize
     }
 
     private var currentHUD: HUDPayload? {
         if case .hud(let payload) = model.presentation { return payload }
         return nil
+    }
+}
+
+private struct LayerSize: ViewModifier {
+    let size: CGSize
+
+    func body(content: Content) -> some View {
+        content.frame(width: size.width, height: size.height, alignment: .top)
     }
 }
 

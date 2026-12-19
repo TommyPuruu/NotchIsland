@@ -69,6 +69,7 @@ final class AppServices {
     let calendar: CalendarEngine
     let timeToLeave: TimeToLeaveEngine
     let focus: FocusMonitor
+    let stats: SystemStatsEngine
 
     private let hud: HUDCoordinator
     private let battery: BatteryAlertController
@@ -87,6 +88,7 @@ final class AppServices {
         nowPlaying = NowPlayingEngine(model: model, preferences: preferences)
         timer = TimerEngine(model: model, preferences: preferences)
         tray = FileTrayStore(model: model, preferences: preferences)
+        stats = SystemStatsEngine(system: system)
         weather = WeatherEngine(location: location, preferences: preferences, model: model, system: system)
         calendar = CalendarEngine(model: model, preferences: preferences)
         timeToLeave = TimeToLeaveEngine(calendar: calendar, location: location, preferences: preferences, model: model)
@@ -159,6 +161,7 @@ final class AppServices {
         clipboard.start()
         model.register(ProductivityModules.calendar(engine: calendar, travel: timeToLeave))
         model.register(ProductivityModules.weather(engine: weather, location: location, preferences: preferences))
+        model.register(SystemStatsModule.descriptor(engine: stats, model: model, preferences: preferences))
 
         hud.start()
         battery.start()
@@ -203,6 +206,10 @@ final class AppServices {
         power.stop()
         system.stop()
     }
+
+    #if DEBUG
+    func debugMisplaceLockIsland() { lockScreen.debugMisplace() }
+    #endif
 
     func showPermissions() {
         permissionsWindow.show()

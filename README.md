@@ -7,6 +7,10 @@ in un pannello con widget veri. Sui display senza notch diventa una pillola flot
 È un'app nativa scritta in **Swift 6** con **SwiftUI** e **AppKit**, pensata per consumare il
 meno possibile: niente polling, niente lavoro quando non c'è niente da mostrare.
 
+### [⬇ Scarica NotchIsland.dmg](https://github.com/TommyPuruu/NotchIsland/releases/latest/download/NotchIsland.dmg)
+
+Ultima versione, per macOS 15 o successivo. [Tutte le versioni](https://github.com/TommyPuruu/NotchIsland/releases)
+
 ---
 
 ## Indice
@@ -66,6 +70,7 @@ meno possibile: niente polling, niente lavoro quando non c'è niente da mostrare
 | **Appunti** | Cronologia delle ultime 30 cose copiate (testi, immagini, file), da ricopiare con un clic. |
 | **Calendario** | Mese con eventi; clic su un giorno per vederne gli eventi. Link per entrare nelle videochiamate. |
 | **Meteo** | Temperatura, condizioni, località e prossime ore. Un clic apre l'app Meteo. |
+| **Prestazioni** | CPU, GPU, RAM, disco, rete e temperatura del chip. Un clic apre Monitoraggio Attività. |
 
 Le icone dei widget possono stare a sinistra, a destra, in alto o essere nascoste; si cambia
 widget con lo swipe a due dita o con un clic sull'icona.
@@ -95,12 +100,12 @@ esportazione e importazione delle impostazioni in JSON. Tasto destro sull'isola 
 
 ## Installazione
 
-1. Apri `NotchIsland.dmg` e trascina **NotchIsland** nella cartella **Applicazioni**.
+1. [Scarica `NotchIsland.dmg`](https://github.com/TommyPuruu/NotchIsland/releases/latest/download/NotchIsland.dmg), aprilo e trascina **NotchIsland** nella cartella **Applicazioni**.
 2. Avvia l'app: compare nella barra dei menu (non nel Dock).
 3. Concedi i permessi quando richiesti (vedi [Permessi richiesti](#permessi-richiesti)).
 
-L'app non è autenticata da Apple: su un Mac diverso da quello su cui è stata firmata, il primo
-avvio va fatto con **tasto destro › Apri**.
+L'app non è autenticata da Apple, quindi al primo avvio macOS la blocca: apri **Impostazioni di
+Sistema › Privacy e sicurezza** e scegli **Apri comunque**.
 
 ---
 
@@ -189,7 +194,7 @@ indicatori di volume e luminosità e mostrare finestre sopra la schermata di blo
 possibile dentro la sandbox. Per compensare, l'app chiede solo i permessi indispensabili e usa
 l'Hardened Runtime.
 
-**API private.** Per luminosità, retroilluminazione della tastiera e finestre sulla schermata di
+**API private.** Per luminosità, retroilluminazione della tastiera, temperatura del chip e finestre sulla schermata di
 blocco l'app usa framework di sistema non documentati (DisplayServices, CoreBrightness,
 SkyLight), caricati dal loro percorso di sistema. Se un aggiornamento di macOS li cambia, la
 funzione corrispondente smette di funzionare senza influire sul resto dell'app.
@@ -203,6 +208,8 @@ funzione corrispondente smette di funzionare senza influire sul resto dell'app.
 - **A riposo**: 0% di CPU e circa 40–50 MB di RAM.
 - **Animazioni** affidate a Core Animation (la waveform gira nel render server di sistema) e
   limitate a 30 fps, 24 con il Risparmio energetico.
+- **Prestazioni** lette dai contatori del kernel ogni 2 secondi (5 con il Risparmio energetico) e solo
+  mentre il widget è aperto: a isola chiusa non c'è nessun timer.
 - **Meteo** aggiornato al massimo ogni 45 minuti (90 con il Risparmio energetico); posizione
   solo quando ci si sposta di almeno 1 km.
 - **Viste nascoste distrutte**: le finestre della schermata di blocco e i widget chiusi non

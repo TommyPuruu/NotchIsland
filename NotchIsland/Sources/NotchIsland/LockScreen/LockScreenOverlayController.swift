@@ -1,6 +1,7 @@
 import AppKit
 import Darwin
 import Observation
+import OSLog
 import SwiftUI
 import WidgetKit
 
@@ -133,13 +134,10 @@ final class LockScreenOverlayController {
     }
 
     private var layoutTokens: [(NotificationCenter, NSObjectProtocol)] = []
-    private var relayoutTask: Task<Void, Never>?
 
     func start() {
         isRunning = true
-        // Alla riaccensione dello schermo (e a ogni cambio di display) le dimensioni dello schermo
-        // arrivano a più riprese: le finestre vengono ricollocate quando si sono stabilizzate,
-        // altrimenti la pillola potrebbe finire in un punto sbagliato (es. in basso).
+        rememberScreen()
         let pairs: [(NotificationCenter, Notification.Name)] = [
             (NotificationCenter.default, NSApplication.didChangeScreenParametersNotification),
             (NSWorkspace.shared.notificationCenter, NSWorkspace.screensDidWakeNotification)
@@ -153,22 +151,16 @@ final class LockScreenOverlayController {
         observe()
     }
 
+    /// Schermo riacceso o display cambiato mentre il Mac è bloccato: si ricontrolla la posizione.
     private func scheduleRelayout() {
-        relayoutTask?.cancel()
-        relayoutTask = Task { [weak self] in
-            for delay in [300, 900] {
-                try? await Task.sleep(for: .milliseconds(delay))
-                guard !Task.isCancelled, let self, self.isShowing, self.system.isSessionLocked,
-                      !self.system.areScreensAsleep, !self.state.isUnlocking
-                else { return }
-                self.show()
-            }
-        }
+        rememberScreen()
+        guard isShowing, system.isSessionLocked, !system.areScreensAsleep, !state.isUnlocking else { return }
+        startPlacement()
     }
 
     func stop() {
         isRunning = false
-        relayoutTask?.cancel()
+        placementTask?.cancel()
         for (center, token) in layoutTokens { center.removeObserver(token) }
         layoutTokens.removeAll()
         idleTask?.cancel()
@@ -179,6 +171,7 @@ final class LockScreenOverlayController {
 
     private func observe() {
         guard isRunning else { return }
+        if system.areScreensAsleep { needsCarefulReveal = true }
         withObservationTracking {
             let shouldShow = preferences.lockScreenEnabled && system.isSessionLocked && !system.areScreensAsleep
             if shouldShow {
@@ -198,10 +191,9 @@ final class LockScreenOverlayController {
     }
 
     private func show() {
-        // Solo sullo schermo integrato (quello con il notch), e solo se ha dimensioni valide.
-        guard let screen = NSScreen.screens.first(where: \.isBuiltIn) ?? NSScreen.main,
-              screen.frame.width > 0, screen.frame.height > 0
-        else { return }
+        // Dopo una riaccensione lo schermo integrato può mancare per qualche istante: ci pensa il
+        // controllo di posizione, che aspetta che torni.
+        guard let placement = currentPlacement() ?? lastPlacement else { return }
         unlockTask?.cancel()
         // Stato iniziale senza animazioni: alla riaccensione dello schermo i widget devono
         // comparire già fermi al loro posto, non rifare dissolvenze o rimbalzi.
@@ -215,29 +207,13 @@ final class LockScreenOverlayController {
         // L'isola resta a riposo sotto il lucchetto fino alla fine dell'animazione di sblocco.
         model.holdReveal()
 
-        let geometry = geometryEngine.geometry(for: screen, preferences: preferences)
-        let layout = IslandLayout(
-            bodySize: CGSize(width: geometry.restingSize.width + 2 * Self.lockWingWidth, height: geometry.restingSize.height),
-            topCurvature: geometry.restingTopCurvature,
-            bottomRadius: geometry.restingBottomRadius
-        )
-        let islandFrame = geometry.islandScreenFrame(for: layout)
-        let island = islandPanel ?? makePanel(frame: islandFrame, content: LockIslandView(
+        let island = islandPanel ?? makePanel(frame: placement.island, content: LockIslandView(
             state: state,
-            layout: layout,
-            geometry: geometry
+            layout: placement.layout,
+            geometry: placement.geometry
         ))
-        island.setFrame(islandFrame, display: true)
         islandPanel = island
-
-        let size = Self.widgetsSize
-        let widgetsFrame = CGRect(
-            x: (screen.frame.midX - size.width / 2).rounded(),
-            y: screen.frame.minY + Self.widgetsBottomInset,
-            width: size.width,
-            height: size.height
-        )
-        let widgets = widgetsPanel ?? makePanel(frame: widgetsFrame, content: LockScreenWidgetsView(
+        let widgets = widgetsPanel ?? makePanel(frame: placement.widgets, content: LockScreenWidgetsView(
             state: state,
             preferences: preferences,
             weather: weather,
@@ -246,16 +222,173 @@ final class LockScreenOverlayController {
             power: power,
             controls: controls
         ))
-        widgets.setFrame(widgetsFrame, display: true)
         widgetsPanel = widgets
 
         for panel in [island, widgets] {
+            if needsCarefulReveal { panel.alphaValue = 0 }
+            panel.setFrame(panel === island ? placement.island : placement.widgets, display: true)
             panel.orderFrontRegardless()
             space.attach(panel)
         }
         isShowing = true
+        if needsCarefulReveal {
+            startPlacement()
+        } else {
+            setPanelsVisible(true, animated: false)
+        }
         scheduleIdleHide()
     }
+
+    // MARK: Posizione verificata
+    //
+    // Alla riaccensione dopo una pausa lunga macOS comunica le dimensioni dello schermo a più
+    // riprese e può spostare le finestre per conto suo: la pillola si vedeva in basso e poi saltava
+    // al suo posto. Ora resta trasparente finché la posizione *reale* (quella del window server, non
+    // quella che AppKit crede di avere) non coincide con quella giusta, ed è di nuovo nascosta
+    // all'istante se qualcosa la sposta nei secondi successivi.
+
+    private struct Placement: Equatable {
+        let geometry: NotchGeometry
+        let layout: IslandLayout
+        let island: CGRect
+        let widgets: CGRect
+    }
+
+    /// Vero dopo uno spegnimento dello schermo: la prossima comparsa va verificata.
+    private var needsCarefulReveal = false
+    /// Posizione valida più recente, e misura dello schermo integrato vista a Mac sbloccato.
+    private var lastPlacement: Placement?
+    private var knownScreenFrame: CGRect?
+    private var placementTask: Task<Void, Never>?
+    private static let logger = Logger(subsystem: "app.notchisland.NotchIsland", category: "lockscreen")
+
+    private func rememberScreen() {
+        guard !system.isSessionLocked, !system.areScreensAsleep,
+              let screen = NSScreen.screens.first(where: \.isBuiltIn), Self.isSettled(screen)
+        else { return }
+        knownScreenFrame = screen.frame
+    }
+
+    /// Le misure di AppKit coincidono con quelle del display: subito dopo il risveglio possono
+    /// essere ancora quelle vecchie.
+    private static func isSettled(_ screen: NSScreen) -> Bool {
+        let display = CGDisplayBounds(screen.displayID)
+        return display.width > 0 && abs(display.width - screen.frame.width) < 1 && abs(display.height - screen.frame.height) < 1
+    }
+
+    private func currentPlacement(allowsFallback: Bool = true) -> Placement? {
+        // Solo sullo schermo integrato (quello con il notch), e solo se ha dimensioni valide.
+        let builtIn = NSScreen.screens.first(where: \.isBuiltIn)
+        guard let screen = builtIn ?? (allowsFallback ? NSScreen.main : nil),
+              screen.frame.width > 0, screen.frame.height > 0
+        else { return nil }
+        let geometry = geometryEngine.geometry(for: screen, preferences: preferences)
+        let layout = IslandLayout(
+            bodySize: CGSize(width: geometry.restingSize.width + 2 * Self.lockWingWidth, height: geometry.restingSize.height),
+            topCurvature: geometry.restingTopCurvature,
+            bottomRadius: geometry.restingBottomRadius
+        )
+        let size = Self.widgetsSize
+        return Placement(
+            geometry: geometry,
+            layout: layout,
+            island: geometry.islandScreenFrame(for: layout),
+            widgets: CGRect(
+                x: (screen.frame.midX - size.width / 2).rounded(),
+                y: screen.frame.minY + Self.widgetsBottomInset,
+                width: size.width,
+                height: size.height
+            )
+        )
+    }
+
+    /// Controlla (e corregge) la posizione per 3 secondi dopo una riaccensione, poi si ferma.
+    private func startPlacement() {
+        placementTask?.cancel()
+        placementTask = Task { [weak self] in
+            let clock = ContinuousClock()
+            let start = clock.now
+            var previous: Placement?
+            var stableChecks = 0
+            var isRevealed = (self?.islandPanel?.alphaValue ?? 0) > 0
+            while !Task.isCancelled, let self, self.isShowing, !self.state.isUnlocking {
+                let elapsed = start.duration(to: clock.now)
+                let isLate = elapsed > .milliseconds(2500)
+                let placement = self.currentPlacement(allowsFallback: self.knownScreenFrame == nil || isLate)
+                let isPlaced = placement.map { self.apply($0) } ?? false
+                stableChecks = isPlaced && placement == previous ? stableChecks + 1 : 0
+                previous = placement
+
+                if isRevealed, !isPlaced {
+                    Self.logger.notice("pillola spostata dal sistema: nascosta e ricollocata")
+                    self.setPanelsVisible(false, animated: false)
+                    isRevealed = false
+                } else if !isRevealed, let placement {
+                    // Stesso schermo di prima del blocco: bastano due letture uguali. Misura mai
+                    // vista: si aspetta che resti ferma più a lungo.
+                    let isKnown = placement.geometry.screenFrame == self.knownScreenFrame
+                    if stableChecks >= (isKnown ? 2 : 10) || isLate {
+                        Self.logger.notice("pillola mostrata dopo \(elapsed.description, privacy: .public), in posizione: \(isPlaced, privacy: .public)")
+                        self.setPanelsVisible(true, animated: true)
+                        self.needsCarefulReveal = false
+                        isRevealed = true
+                    }
+                }
+                if isRevealed, elapsed > .seconds(3) { return }
+                try? await Task.sleep(for: .milliseconds(isRevealed ? 100 : 40))
+            }
+        }
+    }
+
+    /// Porta le finestre al loro posto; vero se il window server conferma che ci sono già.
+    private func apply(_ placement: Placement) -> Bool {
+        guard let islandPanel, let widgetsPanel else { return false }
+        lastPlacement = placement
+        let screen = placement.geometry.screenFrame
+        let display = CGDisplayBounds(placement.geometry.displayID)
+        guard display.width > 0, abs(display.width - screen.width) < 1, abs(display.height - screen.height) < 1 else { return false }
+        var isPlaced = true
+        for (panel, frame) in [(islandPanel, placement.island), (widgetsPanel, placement.widgets)] {
+            // Coordinate del window server: origine in alto a sinistra.
+            let expected = CGPoint(x: display.minX + frame.minX - screen.minX, y: display.minY + screen.maxY - frame.maxY)
+            let actual = Self.serverOrigin(of: panel)
+            let isRight = actual.map { abs($0.x - expected.x) < 1.5 && abs($0.y - expected.y) < 1.5 } ?? true
+            if isRight, abs(panel.frame.minX - frame.minX) < 1.5, abs(panel.frame.minY - frame.minY) < 1.5 { continue }
+            isPlaced = false
+            // Se AppKit crede che la finestra sia già lì, `setFrame` non farebbe nulla: la si sposta
+            // di un punto e poi al posto giusto, così il comando arriva davvero.
+            panel.setFrameOrigin(CGPoint(x: frame.minX, y: frame.minY - 1))
+            panel.setFrame(frame, display: true)
+        }
+        return isPlaced
+    }
+
+    private static func serverOrigin(of panel: NSPanel) -> CGPoint? {
+        guard let list = CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(panel.windowNumber)) as? [[String: Any]],
+              let bounds = list.first?[kCGWindowBounds as String] as? NSDictionary
+        else { return nil }
+        return CGRect(dictionaryRepresentation: bounds)?.origin
+    }
+
+    private func setPanelsVisible(_ visible: Bool, animated: Bool) {
+        let panels = [islandPanel, widgetsPanel].compactMap { $0 }
+        guard animated else {
+            for panel in panels { panel.alphaValue = visible ? 1 : 0 }
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.18
+            for panel in panels { panel.animator().alphaValue = visible ? 1 : 0 }
+        }
+    }
+
+    #if DEBUG
+    /// Simula il difetto: la pillola finisce in basso come dopo una riaccensione.
+    func debugMisplace() {
+        islandPanel?.setFrameOrigin(CGPoint(x: 300, y: 300))
+        startPlacement()
+    }
+    #endif
 
     private var previewTask: Task<Void, Never>?
 
@@ -304,6 +437,12 @@ final class LockScreenOverlayController {
     /// diventare il notch, poi l'isola fa crescere le sue attività (es. la musica) dal notch.
     private func unlock() {
         idleTask?.cancel()
+        placementTask?.cancel()
+        // Sbloccato prima che la pillola fosse mostrata (es. Touch ID subito): niente animazione.
+        guard (islandPanel?.alphaValue ?? 0) > 0 else {
+            hide()
+            return
+        }
         withAnimation(.snappy(duration: 0.3)) {
             state.isUnlocking = true
         }
@@ -326,6 +465,8 @@ final class LockScreenOverlayController {
 
     private func suspend() {
         idleTask?.cancel()
+        placementTask?.cancel()
+        setPanelsVisible(false, animated: false)
         for panel in [islandPanel, widgetsPanel].compactMap({ $0 }) {
             panel.orderOut(nil)
         }
@@ -336,6 +477,7 @@ final class LockScreenOverlayController {
     /// aggiornarsi (es. la barra di avanzamento della musica) e consumerebbe CPU per niente.
     /// Vengono ricreate alla prossima schermata di blocco, operazione che costa pochi millisecondi.
     private func hide() {
+        placementTask?.cancel()
         for panel in [islandPanel, widgetsPanel].compactMap({ $0 }) {
             space.detach(panel)
             panel.orderOut(nil)
@@ -353,7 +495,7 @@ final class LockScreenOverlayController {
     }
 
     private func makePanel<Content: View>(frame: CGRect, content: Content) -> NSPanel {
-        let panel = NSPanel(
+        let panel = LockPanel(
             contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -376,6 +518,12 @@ final class LockScreenOverlayController {
         panel.contentView = hosting
         return panel
     }
+}
+
+/// AppKit può riportare una finestra "dentro" lo schermo, cioè sotto la barra dei menu: qui il frame
+/// resta quello chiesto.
+private final class LockPanel: NSPanel {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
 // MARK: - Pillola con lucchetto
