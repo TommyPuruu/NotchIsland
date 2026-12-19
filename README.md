@@ -39,6 +39,7 @@ Scritta interamente in **Swift 6** con **SwiftUI** e **AppKit**, è pensata per 
 - [Consumi ed efficienza](#consumi-ed-efficienza)
 - [Struttura del progetto](#struttura-del-progetto)
 - [Limitazioni note](#limitazioni-note)
+- [Licenza](#licenza)
 
 ---
 
@@ -273,4 +274,6 @@ NotchIsland/
 
 ---
 
-Progetto personale. Tutti i diritti riservati.
+## Licenza
+
+© 2026 TommyPuruu. Tutti i diritti riservati. Puoi scaricare e usare l'app gratuitamente e leggere il codice, ma non copiarlo, modificarlo, ridistribuirlo o venderlo senza permesso scritto. Testo completo in [LICENSE](LICENSE).
